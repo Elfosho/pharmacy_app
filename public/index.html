@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Онлайн-аптека с доставкой</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <div class="brand">
+        <div class="brand__logo">🌿</div>
+        <div>
+          <div class="brand__name">Зелёная Аптека</div>
+          <div class="brand__tagline">Здоровье онлайн</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="/catalog.html">Каталог</a>
+        <a href="/cart.html" class="cart-link"><span>Корзина</span> <span class="cart-badge" style="display:none;">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero__content">
+        <div>
+          <h1>Онлайн-аптека с доставкой</h1>
+          <p>Сертифицированные лекарства и товары для здоровья. Быстро. Удобно. Без очередей.</p>
+          <div class="hero__actions">
+            <a class="btn btn-primary" href="/catalog.html">Перейти в каталог</a>
+            <a class="btn btn-ghost" href="/cart.html">Перейти в корзину</a>
+          </div>
+          <ul class="hero__features">
+            <li>Доставка в день заказа</li>
+            <li>Оплата картой или при получении</li>
+            <li>Поддержка 24/7</li>
+          </ul>
+        </div>
+        <div class="hero__card">
+          <div class="card">
+            <div class="card__title">Акция недели</div>
+            <div class="card__body">
+              <p><strong>Витамин D3 4000 IU</strong></p>
+              <p>Скидка 20% на курс 3 месяца</p>
+              <p class="price">899 ₽</p>
+              <button class="btn btn-primary" data-featured="d3">В корзину</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section__header">
+          <h2>Популярное</h2>
+          <a href="/catalog.html" class="btn btn-outline">Весь каталог</a>
+        </div>
+        <div id="popular" class="grid"></div>
+      </div>
+    </section>
+
+    <section class="section section--alt">
+      <div class="container">
+        <div class="section__header">
+          <h2>Почему мы</h2>
+        </div>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+          <div class="card">
+            <div class="card__title">Сертифицированные товары</div>
+            <div class="card__body">Работаем только с проверенными поставщиками.</div>
+          </div>
+          <div class="card">
+            <div class="card__title">Быстрая доставка</div>
+            <div class="card__body">В пределах города — в день заказа.</div>
+          </div>
+          <div class="card">
+            <div class="card__title">Поддержка 24/7</div>
+            <div class="card__body">Фармацевт-консультант всегда на связи.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__content">
+      <div>© 2025 Зелёная Аптека</div>
+      <div class="footer__links">
+        <a href="#">Политика конфиденциальности</a>
+        <a href="#">Условия продажи</a>
+      </div>
+    </div>
+  </footer>
+
+    <script type="module">
+    import { ProductsAPI } from "/js/api.js";
+    import { addToCart } from "/js/cart.js";
+    import { renderProducts, updateCartBadge, showLoader, hideLoader } from "/js/common.js";
+
+    showLoader();
+    updateCartBadge();
+    document.querySelector("[data-featured]").addEventListener("click", () => addToCart("d3"));
+
+    async function loadPopular() {
+      try {
+        const list = await ProductsAPI.list();
+        const sorted = [...list]
+          .sort((a,b)=>(b.orderCount || 0) - (a.orderCount || 0) || (b.popularity - a.popularity))
+          .slice(0,4);
+        renderProducts(document.getElementById("popular"), sorted, { onAdd: addToCart });
+      } finally {
+        hideLoader();
+      }
+    }
+    loadPopular();
+  </script>
+  <script type="module" src="/js/notifications.js"></script>
+  <script type="module" src="/js/nav.js"></script>
+  <script src="/js/mobile-menu.js"></script>
+</body>
+</html>
+

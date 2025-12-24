@@ -1,0 +1,324 @@
+{
+  "users": [
+    {
+      "id": "42bbe055-3793-46aa-8399-de6bfe2c65d6",
+      "email": "fadfad2211@mail.ru",
+      "password": "123321q",
+      "role": "user",
+      "discountCard": false,
+      "emailVerified": true
+    }
+  ],
+  "products": [
+    {
+      "id": "d3",
+      "name": "Витамин D3 4000 IU",
+      "category": "Витамины",
+      "price": 899,
+      "stock": 42,
+      "desc": "Поддержка иммунитета и костей. 90 капсул.",
+      "tags": [
+        "иммунитет",
+        "кости",
+        "витамины"
+      ],
+      "popularity": 5,
+      "image": "",
+      "orderCount": 1
+    },
+    {
+      "id": "omega",
+      "name": "Омега-3 высокоочищенная",
+      "category": "Витамины",
+      "price": 1190,
+      "stock": 35,
+      "desc": "120 капсул с высоким содержанием EPA/DHA.",
+      "tags": [
+        "сердце",
+        "сосуды"
+      ],
+      "popularity": 4,
+      "image": "",
+      "orderCount": 0
+    },
+    {
+      "id": "antivirus",
+      "name": "Противовирусный комплекс",
+      "category": "Безрецептурные",
+      "price": 640,
+      "stock": 58,
+      "desc": "Снижение симптомов простуды и поддержка иммунитета.",
+      "tags": [
+        "простуда",
+        "жар",
+        "иммунитет"
+      ],
+      "popularity": 5,
+      "image": "https://images.unsplash.com/photo-1582719478248-54e9f2af1c89?auto=format&fit=crop&w=1000&q=80",
+      "orderCount": 1
+    },
+    {
+      "id": "thermo",
+      "name": "Бесконтактный термометр",
+      "category": "Медтехника",
+      "price": 2290,
+      "stock": 14,
+      "desc": "Измерение за 1 секунду, память на 30 измерений.",
+      "tags": [
+        "температура",
+        "семья"
+      ],
+      "popularity": 3,
+      "image": "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1000&q=80",
+      "orderCount": 0
+    },
+    {
+      "id": "bp",
+      "name": "Тонометр с подсветкой",
+      "category": "Медтехника",
+      "price": 3190,
+      "stock": 9,
+      "desc": "Автоматический контроль давления, адаптер в комплекте.",
+      "tags": [
+        "давление",
+        "сердце"
+      ],
+      "popularity": 4,
+      "image": "https://images.unsplash.com/photo-1582719478242-5f62a3201d81?auto=format&fit=crop&w=1000&q=80",
+      "orderCount": 0
+    },
+    {
+      "id": "allergy",
+      "name": "Антигистамин новое поколение",
+      "category": "Безрецептурные",
+      "price": 520,
+      "stock": 73,
+      "desc": "Снимает зуд и заложенность, не вызывает сонливости.",
+      "tags": [
+        "аллергия",
+        "нос"
+      ],
+      "popularity": 4,
+      "image": "https://images.unsplash.com/photo-1582719478171-2f6c39c2ba7f?auto=format&fit=crop&w=1000&q=80",
+      "orderCount": 0
+    },
+    {
+      "id": "tonic",
+      "name": "Тоник успокаивающий сбор",
+      "category": "Растительные",
+      "price": 450,
+      "stock": 62,
+      "desc": "Фиточай для снижения тревожности и улучшения сна.",
+      "tags": [
+        "сон",
+        "тревога"
+      ],
+      "popularity": 3,
+      "image": "https://images.unsplash.com/photo-1502741338009-cac2772e18bc?auto=format&fit=crop&w=1000&q=80",
+      "orderCount": 0
+    },
+    {
+      "id": "mask",
+      "name": "Маски медицинские (50 шт)",
+      "category": "Медтовары",
+      "price": 390,
+      "stock": 120,
+      "desc": "Трёхслойные, с фиксатором, гипоаллергенные.",
+      "tags": [
+        "защита",
+        "маски"
+      ],
+      "popularity": 4,
+      "image": "https://images.unsplash.com/photo-1582719478248-54e9f2af1c89?auto=format&fit=crop&w=1000&q=80",
+      "orderCount": 0
+    },
+    {
+      "id": "magnesium",
+      "name": "Магний В6 комплекс",
+      "category": "Витамины",
+      "price": 690,
+      "stock": 55,
+      "desc": "Поддержка нервной системы и сердца. 60 таблеток.",
+      "tags": [
+        "нервы",
+        "сердце"
+      ],
+      "popularity": 4,
+      "image": "https://images.unsplash.com/photo-1599059813005-11265ba4b2c8?auto=format&fit=crop&w=1000&q=80",
+      "orderCount": 0
+    },
+    {
+      "id": "probiotic",
+      "name": "Пробиотик 10 штаммов",
+      "category": "Безрецептурные",
+      "price": 870,
+      "stock": 48,
+      "desc": "Восстановление микрофлоры, 30 капсул.",
+      "tags": [
+        "желудок",
+        "микрофлора"
+      ],
+      "popularity": 4,
+      "image": "https://images.unsplash.com/photo-1502741338009-cac2772e18bc?auto=format&fit=crop&w=1000&q=80",
+      "orderCount": 6
+    },
+    {
+      "id": "glucometer",
+      "name": "Глюкометр с тест-полосками",
+      "category": "Медтехника",
+      "price": 2590,
+      "stock": 20,
+      "desc": "Набор с 25 полосками и ланцетами.",
+      "tags": [
+        "сахар",
+        "диабет"
+      ],
+      "popularity": 5,
+      "image": "https://images.unsplash.com/photo-1582719478171-2f6c39c2ba7f?auto=format&fit=crop&w=1000&q=80",
+      "orderCount": 0
+    },
+    {
+      "id": "bandages",
+      "name": "Набор эластичных бинтов",
+      "category": "Медтовары",
+      "price": 310,
+      "stock": 90,
+      "desc": "3 размера, дышащий материал.",
+      "tags": [
+        "травмы",
+        "спорт"
+      ],
+      "popularity": 3,
+      "image": "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1000&q=80",
+      "orderCount": 0
+    },
+    {
+      "id": "zinc",
+      "name": "Цинк 50 мг",
+      "category": "Витамины",
+      "price": 540,
+      "stock": 70,
+      "desc": "Поддержка иммунитета и кожи. 100 таблеток.",
+      "tags": [
+        "иммунитет",
+        "кожа"
+      ],
+      "popularity": 4,
+      "image": "https://images.unsplash.com/photo-1588710922800-0c85f5c2b1a7?auto=format&fit=crop&w=1000&q=80",
+      "orderCount": 0
+    },
+    {
+      "id": "collagen",
+      "name": "Коллаген с витамином C",
+      "category": "Витамины",
+      "price": 1490,
+      "stock": 40,
+      "desc": "Порошок, 300 г. Поддержка кожи и суставов.",
+      "tags": [
+        "кожа",
+        "суставы"
+      ],
+      "popularity": 5,
+      "image": "https://images.unsplash.com/photo-1582719478171-2f6c39c2ba7f?auto=format&fit=crop&w=1000&q=80",
+      "orderCount": 0
+    },
+    {
+      "id": "sleep",
+      "name": "Мелатонин 5 мг",
+      "category": "Безрецептурные",
+      "price": 620,
+      "stock": 85,
+      "desc": "Нормализация сна, 60 таблеток.",
+      "tags": [
+        "сон",
+        "нервная система"
+      ],
+      "popularity": 4,
+      "image": "https://images.unsplash.com/photo-1502741338009-cac2772e18bc?auto=format&fit=crop&w=1000&q=80",
+      "orderCount": 0
+    },
+    {
+      "id": "ortho",
+      "name": "Ортопедическая подушка",
+      "category": "Медтовары",
+      "price": 2290,
+      "stock": 25,
+      "desc": "Память формы, поддержка шеи.",
+      "tags": [
+        "спина",
+        "сон"
+      ],
+      "popularity": 3,
+      "image": "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1000&q=80",
+      "orderCount": 0
+    }
+  ],
+  "orders": [
+    {
+      "id": "ord-1765209606034",
+      "createdAt": "2025-12-08T16:00:06.034Z",
+      "items": [
+        {
+          "id": "probiotic",
+          "qty": 6
+        }
+      ],
+      "contact": {
+        "name": "Вадим",
+        "phone": "436643",
+        "address": "авправп",
+        "comment": ""
+      },
+      "status": "completed",
+      "deliveryStatus": "Получено",
+      "total": 5220,
+      "discountApplied": false,
+      "userId": "42bbe055-3793-46aa-8399-de6bfe2c65d6",
+      "updatedAt": "2025-12-08T16:15:34.298Z"
+    },
+    {
+      "id": "ord-1765210133789",
+      "createdAt": "2025-12-08T16:08:53.789Z",
+      "updatedAt": "2025-12-08T16:09:19.634Z",
+      "items": [
+        {
+          "id": "d3",
+          "qty": 1
+        }
+      ],
+      "contact": {
+        "name": "ваыр",
+        "phone": "ывар",
+        "address": "ывар",
+        "comment": ""
+      },
+      "status": "delivered",
+      "deliveryStatus": "Готовится к отправке",
+      "total": 899,
+      "discountApplied": false,
+      "userId": "user"
+    },
+    {
+      "id": "ord-1765210528997",
+      "createdAt": "2025-12-08T16:15:28.997Z",
+      "updatedAt": "2025-12-08T16:15:57.604Z",
+      "items": [
+        {
+          "id": "antivirus",
+          "qty": 1
+        }
+      ],
+      "contact": {
+        "name": "fgdj",
+        "phone": "dfgj",
+        "address": "dfgj",
+        "comment": ""
+      },
+      "status": "delivered",
+      "deliveryStatus": "Готовится к отправке",
+      "total": 640,
+      "discountApplied": false,
+      "userId": "42bbe055-3793-46aa-8399-de6bfe2c65d6"
+    }
+  ]
+}

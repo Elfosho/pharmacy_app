@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Каталог — Зелёная Аптека</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <div class="brand">
+        <div class="brand__logo">🌿</div>
+        <div>
+          <div class="brand__name">Зелёная Аптека</div>
+          <div class="brand__tagline">Здоровье онлайн</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="/index.html">Главная</a>
+        <a href="/cart.html" class="cart-link"><span>Корзина</span> <span class="cart-badge" style="display:none;">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div class="section__header">
+        <h2>Каталог</h2>
+        <div class="controls" style="max-width: 520px;">
+          <div class="control">
+            <label>Поиск</label>
+            <input id="search" type="search" placeholder="Название или назначение">
+          </div>
+          <div class="control">
+            <label>Категория</label>
+            <select id="category"><option value="all">Все</option></select>
+          </div>
+          <div class="control">
+            <label>Сортировка</label>
+            <select id="sort">
+              <option value="popularity">Популярность</option>
+              <option value="priceAsc">Цена ↑</option>
+              <option value="priceDesc">Цена ↓</option>
+              <option value="name">Название</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="list" class="grid"></div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { ProductsAPI } from "/js/api.js";
+    import { addToCart } from "/js/cart.js";
+    import { renderProducts, showLoader, hideLoader, updateCartBadge } from "/js/common.js";
+    
+    showLoader();
+    updateCartBadge();
+
+    const state = { query: "", category: "all", sort: "popularity", products: [] };
+
+    function applyFilters() {
+      let list = [...state.products].filter(p => {
+        const q = state.query.toLowerCase();
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+        const matchC = state.category === "all" || p.category === state.category;
+        return matchQ && matchC;
+      });
+      list.sort((a,b)=>{
+        switch(state.sort){
+          case "priceAsc": return a.price - b.price;
+          case "priceDesc": return b.price - a.price;
+          case "name": return a.name.localeCompare(b.name);
+          default: return b.popularity - a.popularity;
+        }
+      });
+      renderProducts(document.getElementById("list"), list, { onAdd: addToCart });
+    }
+
+    async function init() {
+      try {
+        state.products = await ProductsAPI.list();
+        const cats = [...new Set(state.products.map(p=>p.category))];
+        const select = document.getElementById("category");
+        cats.forEach(c => {
+          const opt = document.createElement("option");
+          opt.value = c; opt.textContent = c; select.append(opt);
+        });
+        document.getElementById("search").addEventListener("input", e => { state.query = e.target.value; applyFilters(); });
+        document.getElementById("category").addEventListener("change", e => { state.category = e.target.value; applyFilters(); });
+        document.getElementById("sort").addEventListener("change", e => { state.sort = e.target.value; applyFilters(); });
+        applyFilters();
+      } finally {
+        hideLoader();
+      }
+    }
+    init();
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const langToggle = document.getElementById('');
+      if (langToggle) {
+        const updateLangButton = () => {
+          const lang = .getLanguage();
+          langToggle.textContent = lang === 'ru' ? 'EN' : 'RU';
+        };
+        updateLangButton();
+        langToggle.addEventListener('click', () => {
+          const currentLang = .getLanguage();
+          updateLangButton();
+        });
+      }
+    });
+  </script>
+  <script type="module" src="/js/notifications.js"></script>
+  <script type="module" src="/js/nav.js"></script>
+  <script src="/js/mobile-menu.js"></script>
+</body>
+</html>
+

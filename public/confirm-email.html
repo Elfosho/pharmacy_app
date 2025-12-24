@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Подтверждение email — Зелёная Аптека</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <div class="brand">
+        <div class="brand__logo">🌿</div>
+        <div>
+          <div class="brand__name">Зелёная Аптека</div>
+          <div class="brand__tagline">Здоровье онлайн</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="/index.html">Главная</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container" style="max-width:500px;">
+      <div class="card">
+        <div class="card__title">Подтверждение email</div>
+        <div class="card__body">
+          <div id="status-message"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { api } from "/js/api.js";
+
+    const statusMessage = document.getElementById("status-message");
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get("token");
+
+    if (!token) {
+      statusMessage.innerHTML = `
+        <p style="color: #ef4444;">Токен подтверждения не найден.</p>
+        <a href="/register.html" class="btn btn-primary" style="margin-top: 16px;">Зарегистрироваться</a>
+      `;
+    } else {
+      statusMessage.innerHTML = '<p>Подтверждение email...</p>';
+      
+      try {
+        const res = await fetch("/api/confirm-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token })
+        });
+        
+        const data = await res.json();
+        
+        if (res.ok) {
+          statusMessage.innerHTML = `
+            <div style="text-align: center;">
+              <div style="font-size: 48px; margin-bottom: 16px;">✓</div>
+              <p style="color: #10b981; font-size: 18px; margin-bottom: 16px;">${data.message}</p>
+              <p>Теперь вы можете войти в систему.</p>
+              <a href="/login.html" class="btn btn-primary" style="margin-top: 16px;">Войти</a>
+            </div>
+          `;
+        } else {
+          statusMessage.innerHTML = `
+            <p style="color: #ef4444;">${data.error || "Ошибка подтверждения email"}</p>
+            <a href="/register.html" class="btn btn-primary" style="margin-top: 16px;">Зарегистрироваться</a>
+          `;
+        }
+      } catch (err) {
+        statusMessage.innerHTML = `
+          <p style="color: #ef4444;">Ошибка: ${err.message}</p>
+          <a href="/register.html" class="btn btn-primary" style="margin-top: 16px;">Зарегистрироваться</a>
+        `;
+      }
+    }
+  </script>
+  <script type="module" src="/js/nav.js"></script>
+  <script src="/js/mobile-menu.js"></script>
+</body>
+</html>
+

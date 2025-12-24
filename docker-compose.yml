@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: pharmacy-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./fastapi_app:/app
+      - /app/__pycache__
+    environment:
+      - PORT=8000
+      - PYTHONUNBUFFERED=1
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+    command: >
+      sh -c "uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    restart: unless-stopped
+

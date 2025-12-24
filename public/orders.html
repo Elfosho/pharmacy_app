@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Мои заказы — Зелёная Аптека</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <div class="brand">
+        <div class="brand__logo">🌿</div>
+        <div>
+          <div class="brand__name">Зелёная Аптека</div>
+          <div class="brand__tagline">Здоровье онлайн</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="/index.html">Главная</a>
+        <a href="/catalog.html">Каталог</a>
+        <a href="/cart.html" class="cart-link"><span>Корзина</span> <span class="cart-badge" style="display:none;">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+        <h2 style="margin: 0;">Мои заказы</h2>
+        <div id="orders-badge" style="display: none; background: #10b981; color: white; padding: 4px 12px; border-radius: 12px; font-size: 14px; font-weight: 600;"></div>
+      </div>
+      <div id="orders" class="grid"></div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { requireAuth, OrdersAPI, ProductsAPI } from "/js/api.js";
+    import { formatCurrency, showLoader, hideLoader, updateCartBadge } from "/js/common.js";
+    const user = requireAuth();
+    const container = document.getElementById("orders");
+    
+    showLoader();
+    updateCartBadge();
+
+    const statusLabels = {
+      new: "Новый",
+      processing: "В обработке",
+      shipped: "Отправлен",
+      delivered: "Доставлен",
+      cancelled: "Отменён",
+      completed: "Завершён"
+    };
+
+    // Кэш товаров для быстрого доступа
+    let productsCache = null;
+
+    async function getProductsCache() {
+      if (!productsCache) {
+        productsCache = await ProductsAPI.list();
+      }
+      return productsCache;
+    }
+
+    function getProductName(productId) {
+      if (!productsCache) return productId;
+      const product = productsCache.find(p => p.id === productId);
+      return product ? product.name : productId;
+    }
+
+    async function load() {
+      try {
+        // Загружаем товары для отображения названий
+        await getProductsCache();
+        
+        const list = await OrdersAPI.list();
+        
+        // Подсчитываем доставленные заказы
+        const deliveredCount = list.filter(o => o.status === "delivered").length;
+        const badge = document.getElementById("orders-badge");
+        if (deliveredCount > 0) {
+          badge.style.display = "inline-block";
+          badge.textContent = `🎉 ${deliveredCount} ${deliveredCount === 1 ? 'заказ доставлен' : deliveredCount < 5 ? 'заказа доставлено' : 'заказов доставлено'}`;
+        } else {
+          badge.style.display = "none";
+        }
+        
+        if (!list.length) {
+          container.innerHTML = "<p>Заказов пока нет.</p>";
+          return;
+        }
+        container.innerHTML = "";
+        list.forEach(o => {
+          const card = document.createElement("div");
+          card.className = "card fade-up";
+          const itemsList = o.items.map(i => {
+            const name = getProductName(i.id);
+            return `${name} × ${i.qty}`;
+          }).join(", ");
+          
+          // Выделяем доставленные заказы
+          const isDelivered = o.status === "delivered";
+          if (isDelivered) {
+            card.style.border = "2px solid #10b981";
+            card.style.boxShadow = "0 0 0 3px rgba(16, 185, 129, 0.1)";
+          }
+          
+          card.innerHTML = `
+            <div class="card__body">
+              ${isDelivered ? '<div style="background: #10b981; color: white; padding: 8px; border-radius: 4px; margin-bottom: 12px; font-weight: bold; text-align: center;">🎉 Заказ доставлен!</div>' : ''}
+              <div class="pill">Статус: ${statusLabels[o.status] || o.status}</div>
+              <p><strong>Номер заказа:</strong> ${o.id}</p>
+              <p><strong>Статус доставки:</strong> ${o.deliveryStatus || "Готовится"}</p>
+              <p><strong>Сумма:</strong> ${formatCurrency(o.total)}</p>
+              <p><strong>Дата создания:</strong> ${new Date(o.createdAt).toLocaleString("ru-RU")}</p>
+              <p><strong>Товары:</strong> ${itemsList}</p>
+              ${isDelivered ? `<button class="btn btn-primary" data-confirm="${o.id}">Подтвердить получение</button>` : ""}
+            </div>
+          `;
+          container.append(card);
+        });
+        container.querySelectorAll("[data-confirm]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const id = btn.dataset.confirm;
+            try {
+              await OrdersAPI.updateStatus(id, { confirm: true, deliveryStatus: "Получено" });
+              load(); // Перезагружаем список, чтобы обновить бейдж
+            } catch (err) {
+              alert(err.message);
+            }
+          });
+        });
+      } catch (err) {
+        container.innerHTML = `<p>${err.message}</p>`;
+      } finally {
+        hideLoader();
+      }
+    }
+    load();
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const langToggle = document.getElementById('');
+      if (langToggle) {
+        const updateLangButton = () => {
+          const lang = .getLanguage();
+          langToggle.textContent = lang === 'ru' ? 'EN' : 'RU';
+        };
+        updateLangButton();
+        langToggle.addEventListener('click', () => {
+          const currentLang = .getLanguage();
+          updateLangButton();
+        });
+      }
+    });
+  </script>
+  <script type="module" src="/js/notifications.js"></script>
+  <script type="module" src="/js/nav.js"></script>
+  <script src="/js/mobile-menu.js"></script>
+</body>
+</html>
+

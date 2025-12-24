@@ -1,0 +1,92 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Python virtual environment
+.python-version
+
+# Dependencies
+node_modules/
+npm-debug.log
+package-lock.json
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Важно: store.json содержит пользовательские данные
+# Не коммитьте его если там есть реальные пароли!
+# server/data/store.json
+
+# Build
+dist/
+build/
+
+# Docker
+.dockerignore
+
+# Uploads (опционально, если не хотите хранить загруженные файлы в репозитории)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Java (если не используется)
+*.class
+*.jar
+target/
+
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# PyCharm
+.idea/
+!.idea/inspectionProfiles/
+!.idea/runConfigurations/
+!.idea/dataSources/
+!.idea/workspace.xml

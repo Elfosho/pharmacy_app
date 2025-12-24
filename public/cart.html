@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Корзина — Зелёная Аптека</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <div class="brand">
+        <div class="brand__logo">🌿</div>
+        <div>
+          <div class="brand__name">Зелёная Аптека</div>
+          <div class="brand__tagline">Здоровье онлайн</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="/index.html">Главная</a>
+        <a href="/catalog.html">Каталог</a>
+        <a href="/cart.html" class="cart-link"><span>Корзина</span> <span class="cart-badge" style="display:none;">0</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container cart-grid">
+      <div>
+        <h2>Корзина</h2>
+        <div id="items" class="cart__items"></div>
+      </div>
+      <div class="summary">
+        <div class="summary__row"><span>Товаров</span><span id="count">0</span></div>
+        <div class="summary__row"><span>Сумма</span><span id="total">0 ₽</span></div>
+        <div class="summary__row" id="discount-row" style="display:none;"><span>Скидка</span><span id="discount-val">0 ₽</span></div>
+        <button class="btn btn-primary btn-block" id="checkout">Оформить</button>
+        <div id="discount-card" class="notice" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="container">
+        <h3>Данные для доставки</h3>
+        <form id="order-form" class="form">
+          <input required name="name" placeholder="Имя">
+          <input required name="phone" placeholder="Телефон">
+          <input required name="address" placeholder="Адрес доставки">
+          <textarea name="comment" placeholder="Комментарий курьеру"></textarea>
+          <button class="btn btn-primary" type="submit">Оформить заказ</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { ProductsAPI, OrdersAPI, PaymentsAPI, AuthAPI, DiscountAPI } from "/js/api.js";
+    import { loadCart, updateQty, clearCart } from "/js/cart.js";
+    import { formatCurrency, showLoader, hideLoader, updateCartBadge } from "/js/common.js";
+    
+    showLoader();
+    updateCartBadge();
+
+    const itemsEl = document.getElementById("items");
+    const countEl = document.getElementById("count");
+    const totalEl = document.getElementById("total");
+    const discountRow = document.getElementById("discount-row");
+    const discountVal = document.getElementById("discount-val");
+    const form = document.getElementById("order-form");
+    const discountBlock = document.getElementById("discount-card");
+
+    let productsMap = {};
+    let cart = loadCart();
+    let user = null;
+    let discountActive = false;
+    const DISCOUNT_RATE = 0.1;
+
+    async function loadProducts() {
+      try {
+        const list = await ProductsAPI.list();
+        productsMap = Object.fromEntries(list.map(p => [p.id, p]));
+        renderCart();
+      } finally {
+        hideLoader();
+      }
+    }
+
+    async function loadUser() {
+      try {
+        user = await AuthAPI.me();
+        discountActive = !!user.discountCard;
+        renderDiscountBlock();
+      } catch {
+        user = null;
+        discountActive = false;
+        renderDiscountBlock();
+      }
+    }
+
+    function renderDiscountBlock() {
+      if (!user) {
+        discountBlock.innerHTML = `Войдите, чтобы применить скидочную карту. <a href="/login.html">Войти</a>`;
+        return;
+      }
+      if (discountActive) {
+        discountBlock.innerHTML = `Скидочная карта активна (10%). Спасибо за покупку!`;
+      } else {
+        discountBlock.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div><strong>Скидочная карта</strong> — 10% на каждый заказ.</div>
+            <button class="btn btn-outline" id="buy-card">Купить за 499 ₽</button>
+          </div>
+        `;
+        document.getElementById("buy-card").onclick = async () => {
+          try {
+            await DiscountAPI.purchase();
+            discountActive = true;
+            renderDiscountBlock();
+            renderCart();
+            alert("Карта активирована. Скидка применена.");
+          } catch (err) {
+            alert(err.message);
+          }
+        };
+      }
+    }
+
+    function renderCart() {
+      itemsEl.innerHTML = "";
+      if (!cart.length) {
+        itemsEl.innerHTML = "<p>Корзина пуста</p>";
+        countEl.textContent = "0";
+        totalEl.textContent = "0 ₽";
+        discountRow.style.display = "none";
+        return;
+      }
+      let total = 0;
+      let count = 0;
+      cart.forEach(item => {
+        const p = productsMap[item.id];
+        if (!p) return;
+        const sum = p.price * item.qty;
+        total += sum;
+        count += item.qty;
+        const row = document.createElement("div");
+        row.className = "cart-item";
+        row.innerHTML = `
+          <div>
+            <div class="cart-item__title">${p.name}</div>
+            <div class="cart-item__meta">${p.price} ₽ · ${p.category}</div>
+          </div>
+          <div class="cart-item__controls">
+            <button class="btn btn-outline" data-dec="${p.id}">−</button>
+            <span>${item.qty}</span>
+            <button class="btn btn-outline" data-inc="${p.id}">+</button>
+            <div class="price" style="min-width:90px;text-align:right;">${formatCurrency(sum)}</div>
+            <button class="btn btn-ghost" data-remove="${p.id}">×</button>
+          </div>
+        `;
+        row.querySelector("[data-dec]").addEventListener("click", ()=>{ cart = updateQty(p.id, item.qty-1); renderCart(); });
+        row.querySelector("[data-inc]").addEventListener("click", ()=>{ cart = updateQty(p.id, item.qty+1); renderCart(); });
+        row.querySelector("[data-remove]").addEventListener("click", ()=>{ cart = updateQty(p.id, 0); renderCart(); });
+        itemsEl.append(row);
+      });
+      countEl.textContent = count;
+      const discount = discountActive ? Math.round(total * DISCOUNT_RATE) : 0;
+      if (discount > 0) {
+        discountRow.style.display = "flex";
+        discountVal.textContent = `- ${formatCurrency(discount)}`;
+      } else {
+        discountRow.style.display = "none";
+      }
+      totalEl.textContent = formatCurrency(total - discount);
+    }
+
+    async function handleOrder(evt) {
+      evt.preventDefault();
+      if (!cart.length) {
+        alert("Добавьте товары");
+        return;
+      }
+      const data = Object.fromEntries(new FormData(form).entries());
+      const items = cart.map(c => ({ id: c.id, qty: c.qty }));
+      const amountRaw = cart.reduce((s,c)=> s + (productsMap[c.id]?.price || 0) * c.qty, 0);
+      const discount = discountActive ? Math.round(amountRaw * DISCOUNT_RATE) : 0;
+      const amount = amountRaw - discount;
+      await PaymentsAPI.checkout(amount);
+      await OrdersAPI.create({ items, contact: data, total: amount });
+      clearCart();
+      cart = [];
+      renderCart();
+      alert("Заказ оформлен! Мы свяжемся с вами.");
+    }
+
+    form.addEventListener("submit", handleOrder);
+    document.getElementById("checkout").addEventListener("click", ()=>form.requestSubmit());
+    loadUser();
+    loadProducts();
+  </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const langToggle = document.getElementById('');
+      if (langToggle) {
+        const updateLangButton = () => {
+          const lang = .getLanguage();
+          langToggle.textContent = lang === 'ru' ? 'EN' : 'RU';
+        };
+        updateLangButton();
+        langToggle.addEventListener('click', () => {
+          const currentLang = .getLanguage();
+          updateLangButton();
+        });
+      }
+    });
+  </script>
+  <script type="module" src="/js/notifications.js"></script>
+  <script type="module" src="/js/nav.js"></script>
+  <script src="/js/mobile-menu.js"></script>
+</body>
+</html>
+
